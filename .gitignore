@@ -1,0 +1,11 @@
+# Fichiers compilés et exécutables
+*.o
+*.a
+*.exe
+
+# Exports et fichiers de test temporaires 
+emprunts_export.csv
+1
+
+# Configuration locale VS Code
+.vscode/

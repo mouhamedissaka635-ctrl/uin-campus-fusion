@@ -1,0 +1,5 @@
+inventaire;isbn;etat
+INV001;978-2-1;emprunte
+INV002;978-2-1;disponible
+INV003;978-2-2;disponible
+INV004;978-2-3;perdu
