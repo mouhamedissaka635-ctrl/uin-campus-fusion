@@ -14,7 +14,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::string_view kVersion = "0.4";
+constexpr std::string_view kVersion = "0.5";
 
 // Codes de retour (conventions du socle) : 0 succès, 1 erreur, 2 saisie interrompue.
 constexpr int kSucces = 0;

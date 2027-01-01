@@ -65,6 +65,55 @@ int main() {
     in.read(debut.data(), 3);
     cas("7. export CSV avec BOM UTF-8", debut == "\xEF\xBB\xBF");
 
+
+    // --- Cas supplémentaires : limites, formats et robustesse ---
+    const std::string entetes_o = "isbn;titre;auteurs;cote;annee\n";
+    const std::string entetes_e = "inventaire;isbn;etat\n";
+    const std::string entetes_p = "matricule;inventaire;debut;echeance\n";
+
+    const auto d8 = fs::temp_directory_path() / "uin_verif_vide";
+    fs::create_directories(d8);
+    ecrire(d8 / "ouvrages.csv", entetes_o);
+    ecrire(d8 / "exemplaires.csv", entetes_e);
+    ecrire(d8 / "emprunts.csv", entetes_p);
+    const auto vide = charger(d8, connu);
+    cas("8. limite : fichiers avec seulement les en-tetes (donnees vides)",
+        vide.ouvrages.empty() && vide.exemplaires.empty() && vide.emprunts.empty());
+
+    auto d9 = dossier_valide("uin_verif_e4");
+    ecrire(d9 / "ouvrages.csv", entetes_o + "978-1;Titre;Auteur;005\n");
+    cas("9. erreur : mauvais nombre de colonnes", leve([&] { (void)charger(d9, connu); }));
+
+    auto d10 = dossier_valide("uin_verif_e5");
+    ecrire(d10 / "exemplaires.csv", entetes_e + "INV1;978-1;disponible\nINV1;978-1;perdu\n");
+    cas("10. erreur : numero d'inventaire en double", leve([&] { (void)charger(d10, connu); }));
+
+    auto d11 = dossier_valide("uin_verif_e6");
+    ecrire(d11 / "emprunts.csv", entetes_p + "E001;INV1;2026-12-01;2026-12-15\nP001;INV1;2026-12-02;2026-12-16\n");
+    cas("11. erreur : exemplaire emprunte deux fois", leve([&] { (void)charger(d11, connu); }));
+
+    auto d12 = dossier_valide("uin_verif_e7");
+    ecrire(d12 / "exemplaires.csv", entetes_e + "INV1;978-XXX;disponible\n");
+    cas("12. erreur : ISBN inconnu dans un exemplaire", leve([&] { (void)charger(d12, connu); }));
+
+    auto d13 = dossier_valide("uin_verif_e8");
+    ecrire(d13 / "emprunts.csv", entetes_p + "E001;INV1;2026-12-15;2026-12-01\n");
+    cas("13. erreur : echeance anterieure au debut", leve([&] { (void)charger(d13, connu); }));
+
+    Bibliotheque mauvaise = bib;
+    mauvaise.ouvrages[0].titre = "Titre;avec point-virgule";
+    cas("14. erreur : sauvegarde refusee si une valeur contient ';'",
+        leve([&] { sauvegarder(fs::temp_directory_path() / "uin_verif_sav", mauvaise); }));
+
+    const auto d15 = fs::temp_directory_path() / "uin_verif_crlf";
+    fs::create_directories(d15);
+    ecrire(d15 / "ouvrages.csv", "\xEF\xBB\xBF" + std::string("isbn;titre;auteurs;cote;annee\r\n978-1;Titre;Auteur;005;2020\r\n"));
+    ecrire(d15 / "exemplaires.csv", "\xEF\xBB\xBF" + std::string("inventaire;isbn;etat\r\nINV1;978-1;disponible\r\n"));
+    ecrire(d15 / "emprunts.csv", "\xEF\xBB\xBF" + std::string("matricule;inventaire;debut;echeance\r\n"));
+    const auto crlf = charger(d15, connu);
+    cas("15. robustesse : fichiers Windows (BOM et fins de ligne CRLF)",
+        crlf.ouvrages.size() == 1 && crlf.ouvrages[0].titre == "Titre" && crlf.exemplaires.size() == 1);
+
     afficher_rapport(std::cout, bib);
     std::cout << (echecs == 0 ? "\nTous les cas passent.\n" : "\nDes cas échouent.\n");
     return echecs == 0 ? 0 : 1;

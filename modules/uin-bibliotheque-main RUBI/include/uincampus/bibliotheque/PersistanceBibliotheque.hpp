@@ -9,7 +9,9 @@
 
 namespace uin::bibliotheque {
 
-/// Erreur de lecture/écriture ; le message contient le fichier, la ligne et la cause.
+/// Erreur de lecture/écriture d'un fichier de données.
+/// Rôle : signaler un fichier absent, mal formé ou incohérent.
+/// Invariant : le message est non vide et contient le fichier, la ligne (si elle existe) et la cause.
 class ErreurPersistance : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;

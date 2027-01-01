@@ -1,2 +1,6 @@
-build/
-export.csv
+﻿build/
+out/
+.vscode/
+*.exe
+*.o
+*.obj
