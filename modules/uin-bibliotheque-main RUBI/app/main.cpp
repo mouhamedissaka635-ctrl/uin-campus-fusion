@@ -1,4 +1,10 @@
-// Application console uin-bibliotheque : étape 2 (options de la ligne de commande).
+// Application console uin-bibliotheque : options de la ligne de commande et lancement du menu.
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 #include <filesystem>
 #include <iostream>
 #include <optional>
@@ -14,7 +20,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::string_view kVersion = "0.5";
+constexpr std::string_view kVersion = "0.6";
 
 // Codes de retour (conventions du socle) : 0 succès, 1 erreur, 2 saisie interrompue.
 constexpr int kSucces = 0;
@@ -66,6 +72,9 @@ void afficher_aide(std::ostream& out) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);  // affichage correct des accents dans la console Windows
+#endif
     try {
         const Options o = analyser(std::vector<std::string>(argv + 1, argv + argc));
 
